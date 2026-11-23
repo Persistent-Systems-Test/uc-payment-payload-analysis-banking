@@ -10,6 +10,7 @@ import com.cbarkinozer.onlinebankingrestapi.app.acc.service.entityservice.AccAcc
 import com.cbarkinozer.onlinebankingrestapi.app.acc.service.entityservice.AccAccountEntityService;
 import com.cbarkinozer.onlinebankingrestapi.app.cus.service.entityservice.CusCustomerEntityService;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.enums.GenErrorMessage;
+import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.AccessForbiddenException;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.GenBusinessException;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.IllegalFieldException;
 import org.junit.jupiter.api.Test;
@@ -245,15 +246,15 @@ class AccAccountActivityServiceTest {
         LocalDate startDate = LocalDate.of(2022, 1, 1);
         LocalDate endDate = LocalDate.of(2022, 1, 31);
 
-        IllegalFieldException illegalFieldException = new IllegalFieldException(AccErrorMessage.ACCOUNT_NOT_FOUND);
+        AccessForbiddenException accessForbiddenException = new AccessForbiddenException(AccErrorMessage.ACCOUNT_ACCESS_DENIED);
 
         when(accAccountEntityService.getCurrentCustomerId()).thenReturn(2L);
-        doThrow(illegalFieldException).when(accAccountValidationService).controlIsAccountOwnedByCustomer(1L, 2L);
+        doThrow(accessForbiddenException).when(accAccountValidationService).controlIsAccountOwnedByCustomer(1L, 2L);
 
-        IllegalFieldException result = assertThrows(IllegalFieldException.class,
+        AccessForbiddenException result = assertThrows(AccessForbiddenException.class,
                 () -> accAccountActivityService.getAccountStatement(1L, startDate, endDate));
 
-        assertEquals(AccErrorMessage.ACCOUNT_NOT_FOUND, result.getBaseErrorMessage());
+        assertEquals(AccErrorMessage.ACCOUNT_ACCESS_DENIED, result.getBaseErrorMessage());
         verifyNoInteractions(accAccountActivityEntityService);
     }
 
@@ -272,12 +273,15 @@ class AccAccountActivityServiceTest {
 
         assertDoesNotThrow(() -> validationService.controlIsAccountOwnedByCustomer(1L, 1L));
 
-        IllegalFieldException otherCustomer = assertThrows(IllegalFieldException.class,
+        AccessForbiddenException otherCustomer = assertThrows(AccessForbiddenException.class,
                 () -> validationService.controlIsAccountOwnedByCustomer(1L, 2L));
-        assertEquals(AccErrorMessage.ACCOUNT_NOT_FOUND, otherCustomer.getBaseErrorMessage());
+        assertEquals(AccErrorMessage.ACCOUNT_ACCESS_DENIED, otherCustomer.getBaseErrorMessage());
 
-        assertThrows(IllegalFieldException.class, () -> validationService.controlIsAccountOwnedByCustomer(1L, null));
-        assertThrows(IllegalFieldException.class, () -> validationService.controlIsAccountOwnedByCustomer(9L, 1L));
+        assertThrows(AccessForbiddenException.class, () -> validationService.controlIsAccountOwnedByCustomer(1L, null));
+
+        IllegalFieldException missingAccount = assertThrows(IllegalFieldException.class,
+                () -> validationService.controlIsAccountOwnedByCustomer(9L, 1L));
+        assertEquals(AccErrorMessage.ACCOUNT_NOT_FOUND, missingAccount.getBaseErrorMessage());
     }
 
     @Test

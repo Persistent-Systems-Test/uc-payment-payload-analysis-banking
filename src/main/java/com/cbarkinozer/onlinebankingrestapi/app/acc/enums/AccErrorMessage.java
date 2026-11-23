@@ -15,6 +15,8 @@ public enum AccErrorMessage implements BaseErrorMessage {
             ,"Please be sure that you entered a balance that is not negative"),
     AMOUNT_MUST_BE_POSITIVE("Amount must be positive"
             ,"Please be sure that the entered amount value is larger than zero"),
+    ACCOUNT_ACCESS_DENIED("Access Denied!"
+            ,"The account does not belong to the current customer."),
     INVALID_DATE_INTERVAL("Invalid date interval"
             ,"Start date must not be after end date and both dates are required"),
     ;

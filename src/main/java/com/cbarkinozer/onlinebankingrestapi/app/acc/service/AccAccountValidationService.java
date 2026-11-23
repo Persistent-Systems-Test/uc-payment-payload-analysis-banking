@@ -10,6 +10,7 @@ import com.cbarkinozer.onlinebankingrestapi.app.cus.entity.CusCustomer;
 import com.cbarkinozer.onlinebankingrestapi.app.cus.enums.CusErrorMessage;
 import com.cbarkinozer.onlinebankingrestapi.app.cus.service.entityservice.CusCustomerEntityService;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.enums.GenErrorMessage;
+import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.AccessForbiddenException;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.GenBusinessException;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.IllegalFieldException;
 import lombok.RequiredArgsConstructor;
@@ -52,11 +53,13 @@ public class AccAccountValidationService {
 
     public void controlIsAccountOwnedByCustomer(Long accountId, Long customerId) {
         Optional<AccAccount> accountOptional = accAccountEntityService.findAccountById(accountId);
+        if(accountOptional.isEmpty()){
+            throw new IllegalFieldException(AccErrorMessage.ACCOUNT_NOT_FOUND);
+        }
         boolean isOwnedByCustomer = customerId != null
-                && accountOptional.isPresent()
                 && Objects.equals(accountOptional.get().getCustomerId(), customerId);
         if(!isOwnedByCustomer){
-            throw new IllegalFieldException(AccErrorMessage.ACCOUNT_NOT_FOUND);
+            throw new AccessForbiddenException(AccErrorMessage.ACCOUNT_ACCESS_DENIED);
         }
     }
 

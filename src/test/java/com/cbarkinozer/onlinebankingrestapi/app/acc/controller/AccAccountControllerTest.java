@@ -8,6 +8,7 @@ import com.cbarkinozer.onlinebankingrestapi.app.acc.service.AccMoneyTransferServ
 import com.cbarkinozer.onlinebankingrestapi.app.gen.dto.RestResponse;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.enums.GenErrorMessage;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.enums.GenStatusType;
+import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.AccessForbiddenException;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.GenBusinessException;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.IllegalFieldException;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.ItemNotFoundException;
@@ -522,6 +523,22 @@ class AccAccountControllerTest {
         assertEquals(illegalFieldException.getBaseErrorMessage().getMessage(), result.getBaseErrorMessage().getMessage());
         assertEquals(illegalFieldException.getBaseErrorMessage().getDetailMessage(), result.getBaseErrorMessage().getDetailMessage());
         assertNotNull(result);
+    }
+
+    @Test
+    void shouldNotGetAccountStatement_WhenAccount_BelongsToAnotherCustomer() {
+
+        LocalDate startDate = LocalDate.of(2022, 1, 1);
+        LocalDate endDate = LocalDate.of(2022, 1, 31);
+
+        AccessForbiddenException accessForbiddenException = new AccessForbiddenException(AccErrorMessage.ACCOUNT_ACCESS_DENIED);
+
+        when(accAccountActivityService.getAccountStatement(2L, startDate, endDate)).thenThrow(accessForbiddenException);
+
+        AccessForbiddenException result = assertThrows(AccessForbiddenException.class,
+                () -> accAccountController.getAccountStatement(2L, startDate, endDate));
+
+        assertEquals(AccErrorMessage.ACCOUNT_ACCESS_DENIED, result.getBaseErrorMessage());
     }
 
     @Test
