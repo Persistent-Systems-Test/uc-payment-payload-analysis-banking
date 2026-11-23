@@ -1,6 +1,7 @@
 package com.cbarkinozer.onlinebankingrestapi.app.gen.exception;
 
 import com.cbarkinozer.onlinebankingrestapi.app.gen.dto.RestResponse;
+import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.AccessForbiddenException;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.GenBusinessException;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.IllegalFieldException;
 import com.cbarkinozer.onlinebankingrestapi.app.gen.exceptions.ItemNotFoundException;
@@ -78,6 +79,21 @@ public class GenCustomizedResponseEntityExceptionHandler extends ResponseEntityE
         restResponse.setMessages(message);
 
         return new ResponseEntity<>(restResponse, HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler
+    public final ResponseEntity<Object> handleAllAccessForbiddenException(AccessForbiddenException ex, WebRequest webRequest){
+
+        Date errorDate = new Date();
+        String message = ex.getBaseErrorMessage().getMessage();
+        String description = ex.getBaseErrorMessage().getDetailMessage();
+
+        GenExceptionResponse genExceptionResponse = new GenExceptionResponse(errorDate, message, description);
+
+        RestResponse<GenExceptionResponse> restResponse = RestResponse.error(genExceptionResponse);
+        restResponse.setMessages(message);
+
+        return new ResponseEntity<>(restResponse, HttpStatus.FORBIDDEN);
     }
 
     @Override
